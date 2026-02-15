@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>MedWay – Algorithm Comparison</title>
+
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  />
+
+  <style>
+    body {
+      margin: 0;
+      background: #000;
+      color: #00ffff;
+      font-family: Arial;
+    }
+
+    #panel {
+      padding: 12px;
+      background: #000;
+    }
+
+    #map {
+      height: 88vh;
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="panel">
+  <h2>MedWay – Algorithm Comparison</h2>
+  Click once to set <span style="color:lime">START</span>,
+  click again to set <span style="color:red">END</span>
+  <div id="info"></div>
+</div>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+const map = L.map("map").setView([26.9124, 75.7873], 12);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map);
+
+let start = null;
+let end = null;
+
+let startMarker, endMarker, dijkstraLine, bidirLine;
+
+map.on("click", async e => {
+
+  // Set START
+  if (!start) {
+    start = e.latlng;
+    startMarker = L.marker(start).addTo(map).bindPopup("START").openPopup();
+    return;
+  }
+
+  // Set END
+  if (!end) {
+    end = e.latlng;
+    endMarker = L.marker(end).addTo(map).bindPopup("END").openPopup();
+
+    const res = await fetch("http://127.0.0.1:8000/route", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        start_lat: start.lat,
+        start_lon: start.lng,
+        end_lat: end.lat,
+        end_lon: end.lng
+      })
+    });
+
+    const data = await res.json();
+
+    // Draw DIJKSTRA (red)
+    dijkstraLine = L.polyline(data.dijkstra.coords, {
+      color: "red",
+      weight: 5
+    }).addTo(map);
+
+    // Draw BIDIRECTIONAL (blue dashed)
+    bidirLine = L.polyline(data.bidir.coords, {
+      color: "blue",
+      weight: 4,
+      dashArray: "6,8"
+    }).addTo(map);
+
+    map.fitBounds(dijkstraLine.getBounds());
+
+    // Show times
+    document.getElementById("info").innerHTML =
+      `Dijkstra: ${data.dijkstra.time_ms} ms &nbsp;&nbsp; | &nbsp;&nbsp;
+       Bidirectional: ${data.bidir.time_ms} ms`;
+
+    return;
+  }
+
+  // Reset on third click
+  [startMarker, endMarker, dijkstraLine, bidirLine].forEach(x => {
+    if (x) map.removeLayer(x);
+  });
+
+  start = null;
+  end = null;
+  document.getElementById("info").innerHTML = "";
+});
+</script>
+
+</body>
+</html>

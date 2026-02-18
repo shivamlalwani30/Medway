@@ -52,14 +52,12 @@ let startMarker, endMarker, dijkstraLine, bidirLine;
 
 map.on("click", async e => {
 
-  // Set START
   if (!start) {
     start = e.latlng;
     startMarker = L.marker(start).addTo(map).bindPopup("START").openPopup();
     return;
   }
 
-  // Set END
   if (!end) {
     end = e.latlng;
     endMarker = L.marker(end).addTo(map).bindPopup("END").openPopup();
@@ -77,13 +75,11 @@ map.on("click", async e => {
 
     const data = await res.json();
 
-    // Draw DIJKSTRA (red)
     dijkstraLine = L.polyline(data.dijkstra.coords, {
       color: "red",
       weight: 5
     }).addTo(map);
 
-    // Draw BIDIRECTIONAL (blue dashed)
     bidirLine = L.polyline(data.bidir.coords, {
       color: "blue",
       weight: 4,
@@ -92,7 +88,6 @@ map.on("click", async e => {
 
     map.fitBounds(dijkstraLine.getBounds());
 
-    // Show times
     document.getElementById("info").innerHTML =
       `Dijkstra: ${data.dijkstra.time_ms} ms &nbsp;&nbsp; | &nbsp;&nbsp;
        Bidirectional: ${data.bidir.time_ms} ms`;
@@ -100,7 +95,6 @@ map.on("click", async e => {
     return;
   }
 
-  // Reset on third click
   [startMarker, endMarker, dijkstraLine, bidirLine].forEach(x => {
     if (x) map.removeLayer(x);
   });

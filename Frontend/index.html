@@ -1,40 +1,29 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>MedWay – Algorithm Comparison</title>
+<meta charset="UTF-8">
+<title>MedWay Emergency Routing</title>
 
-  <link
-    rel="stylesheet"
-    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-  />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 
-  <style>
-    body {
-      margin: 0;
-      background: #000;
-      color: #00ffff;
-      font-family: Arial;
-    }
-
-    #panel {
-      padding: 12px;
-      background: #000;
-    }
-
-    #map {
-      height: 88vh;
-    }
-  </style>
+<style>
+body { margin:0; background:#000; color:#fff; font-family:Arial; }
+#panel { padding:10px; background:#111; }
+#map { height:85vh; }
+#info { margin-top:10px; line-height:1.6; }
+</style>
 </head>
 
 <body>
 
 <div id="panel">
-  <h2>MedWay – Algorithm Comparison</h2>
-  Click once to set <span style="color:lime">START</span>,
-  click again to set <span style="color:red">END</span>
-  <div id="info"></div>
+<b>Severity:</b>
+<select id="severity">
+  <option>LOW</option>
+  <option>MEDIUM</option>
+  <option>HIGH</option>
+</select>
+<div id="info">Click on map to place patient</div>
 </div>
 
 <div id="map"></div>
@@ -45,64 +34,60 @@
 const map = L.map("map").setView([26.9124, 75.7873], 12);
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map);
 
-let start = null;
-let end = null;
-
-let startMarker, endMarker, dijkstraLine, bidirLine;
+let patientMarker, ambMarker, hospMarker, ambLine, hospLine;
 
 map.on("click", async e => {
+  clearMap();
 
-  if (!start) {
-    start = e.latlng;
-    startMarker = L.marker(start).addTo(map).bindPopup("START").openPopup();
-    return;
-  }
+  patientMarker = L.marker(e.latlng).addTo(map).bindPopup("Patient").openPopup();
 
-  if (!end) {
-    end = e.latlng;
-    endMarker = L.marker(end).addTo(map).bindPopup("END").openPopup();
-
-    const res = await fetch("http://127.0.0.1:8000/route", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        start_lat: start.lat,
-        start_lon: start.lng,
-        end_lat: end.lat,
-        end_lon: end.lng
-      })
-    });
-
-    const data = await res.json();
-
-    dijkstraLine = L.polyline(data.dijkstra.coords, {
-      color: "red",
-      weight: 5
-    }).addTo(map);
-
-    bidirLine = L.polyline(data.bidir.coords, {
-      color: "blue",
-      weight: 4,
-      dashArray: "6,8"
-    }).addTo(map);
-
-    map.fitBounds(dijkstraLine.getBounds());
-
-    document.getElementById("info").innerHTML =
-      `Dijkstra: ${data.dijkstra.time_ms} ms &nbsp;&nbsp; | &nbsp;&nbsp;
-       Bidirectional: ${data.bidir.time_ms} ms`;
-
-    return;
-  }
-
-  [startMarker, endMarker, dijkstraLine, bidirLine].forEach(x => {
-    if (x) map.removeLayer(x);
+  const res = await fetch("http://127.0.0.1:8000/route", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({
+      patient_lat: e.latlng.lat,
+      patient_lon: e.latlng.lng,
+      severity: document.getElementById("severity").value
+    })
   });
 
-  start = null;
-  end = null;
-  document.getElementById("info").innerHTML = "";
+  const data = await res.json();
+
+  ambMarker = L.marker([data.ambulance.lat, data.ambulance.lon])
+    .addTo(map)
+    .bindPopup(`Ambulance: ${data.ambulance.id}`);
+
+  hospMarker = L.marker([data.best_hospital.lat, data.best_hospital.lon])
+    .addTo(map)
+    .bindPopup(`Hospital: ${data.best_hospital.name}`);
+
+  ambLine = L.polyline(data.routes.ambulance_to_patient,
+    {color:"blue", dashArray:"6,8", weight:4}).addTo(map);
+
+  hospLine = L.polyline(data.routes.patient_to_hospital,
+    {color:"red", weight:5}).addTo(map);
+
+  map.fitBounds(hospLine.getBounds());
+
+  let hospitalList = "<b>Hospital Ranking:</b><br>";
+  data.hospital_options.forEach((h, i) => {
+    hospitalList += `${i+1}. ${h.name} | ETA ${h.eta_min} min | Beds ${h.beds}<br>`;
+  });
+
+  document.getElementById("info").innerHTML = `
+    <b>Ambulance:</b> ${data.ambulance.id} (${data.ambulance.type})<br>
+    <b>Ambulance → Patient ETA:</b> ${data.ambulance.eta_min} min<br>
+    <b>Selected Hospital:</b> ${data.best_hospital.name}<br>
+    <b>Patient → Hospital ETA:</b> ${data.eta_to_hospital_min} min<br><br>
+    ${hospitalList}
+  `;
 });
+
+function clearMap(){
+  [patientMarker, ambMarker, hospMarker, ambLine, hospLine].forEach(x=>{
+    if(x) map.removeLayer(x);
+  });
+}
 </script>
 
 </body>

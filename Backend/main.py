@@ -26,16 +26,34 @@ class RouteRequest(BaseModel):
 # MOCK DATA
 # =======================
 HOSPITALS = [
-    {"name": "SMS Hospital", "lat": 26.9085, "lon": 75.8076, "beds": 10, "icu": True, "trauma": True},
-    {"name": "EHCC Hospital", "lat": 26.9009, "lon": 75.7671, "beds": 5, "icu": True, "trauma": True},
-    {"name": "Fortis Hospital", "lat": 26.8847, "lon": 75.8243, "beds": 6, "icu": True, "trauma": False},
-    {"name": "Apex Hospital", "lat": 26.8659, "lon": 75.8081, "beds": 8, "icu": False, "trauma": False},
+    {"name": "SMS Hospital", "lat": 26.9085, "lon": 75.8076, "beds": 50, "icu": True, "trauma": True},
+    {"name": "Fortis Escorts Hospital", "lat": 26.8847, "lon": 75.8243, "beds": 40, "icu": True, "trauma": False},
+    {"name": "EHCC Hospital", "lat": 26.9009, "lon": 75.7671, "beds": 35, "icu": True, "trauma": True},
+    {"name": "Apex Hospital", "lat": 26.8659, "lon": 75.8081, "beds": 25, "icu": False, "trauma": False},
+    {"name": "Manipal Hospital Jaipur", "lat": 26.8535, "lon": 75.8033, "beds": 45, "icu": True, "trauma": True},
+    {"name": "Narayana Multispeciality Hospital", "lat": 26.8126, "lon": 75.7684, "beds": 30, "icu": True, "trauma": False},
+    {"name": "CK Birla Hospital", "lat": 26.9124, "lon": 75.7873, "beds": 28, "icu": True, "trauma": True},
+    {"name": "Santokba Durlabhji Memorial Hospital", "lat": 26.8986, "lon": 75.7767, "beds": 32, "icu": True, "trauma": False},
+    {"name": "Shalby Hospital", "lat": 26.8568, "lon": 75.8152, "beds": 22, "icu": True, "trauma": False},
+    {"name": "Rungta Hospital", "lat": 26.8743, "lon": 75.7421, "beds": 20, "icu": False, "trauma": False},
+    {"name": "Tagore Hospital", "lat": 26.8715, "lon": 75.7799, "beds": 26, "icu": True, "trauma": True},
+    {"name": "JNU Hospital", "lat": 26.7792, "lon": 75.8615, "beds": 18, "icu": False, "trauma": False},
+    {"name": "Metro MAS Hospital", "lat": 26.8897, "lon": 75.8356, "beds": 24, "icu": True, "trauma": True},
+    {"name": "Bhandari Hospital", "lat": 26.9235, "lon": 75.8260, "beds": 15, "icu": False, "trauma": False},
+    {"name": "Jaipur Hospital", "lat": 26.9032, "lon": 75.7981, "beds": 34, "icu": True, "trauma": True}
 ]
 
 AMBULANCES = [
     {"id": "AMB-ICU-01", "lat": 26.9150, "lon": 75.8200, "type": "ICU", "available": True},
     {"id": "AMB-ALS-02", "lat": 26.9000, "lon": 75.7900, "type": "ALS", "available": True},
-    {"id": "AMB-BLS-03", "lat": 26.8800, "lon": 75.8100, "type": "BLS", "available": True},
+    {"id": "AMB-BLS-03", "lat": 26.8900, "lon": 75.8100, "type": "BLS", "available": True},
+    {"id": "AMB-ICU-04", "lat": 26.8700, "lon": 75.7800, "type": "ICU", "available": True},
+    {"id": "AMB-ALS-05", "lat": 26.8800, "lon": 75.7600, "type": "ALS", "available": True},
+    {"id": "AMB-BLS-06", "lat": 26.8600, "lon": 75.8000, "type": "BLS", "available": True},
+    {"id": "AMB-ICU-07", "lat": 26.8450, "lon": 75.8300, "type": "ICU", "available": True},
+    {"id": "AMB-ALS-08", "lat": 26.9100, "lon": 75.7700, "type": "ALS", "available": True},
+    {"id": "AMB-BLS-09", "lat": 26.8950, "lon": 75.8450, "type": "BLS", "available": True},
+    {"id": "AMB-ICU-10", "lat": 26.9250, "lon": 75.8050, "type": "ICU", "available": True}
 ]
 
 # =======================

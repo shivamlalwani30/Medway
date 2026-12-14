@@ -16,7 +16,6 @@ app.add_middleware(
 
 # =======================
 # DATA MODELS
-# =======================
 class RouteRequest(BaseModel):
     patient_lat: float
     patient_lon: float
